@@ -1,0 +1,47 @@
+name: First GHA project
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  qodana:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      # Optional: Set up Java and run your Maven JUnit tests
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'maven'
+      
+
+      - name: Run Maven Tests
+        run: mvn test
+
+      # Qodana Static Analysis for Java
+      - name: 'Qodana Scan'
+        uses: JetBrains/qodana-action@v2026.3
+        env:
+          QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
+        with:
+          # Use qodana-jvm-community (free) or qodana-jvm (paid Ultimate/Ultimate Plus)
+          args: --linter,qodana-jvm-community
+          pr-mode: false
+          use-caches: true
+          post-pr-comment: true
+          use-annotations: true
+          upload-result: false
+          push-fixes: 'none'
