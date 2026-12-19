@@ -26,7 +26,7 @@ public class CalculatorTest {
     @Test
     void TestDivide(){
         Calculate cal =new Calculate(3,3);
-        assertEquals(0,cal.divide());
+        assertEquals(1,cal.divide());
     }
 
     @Test
